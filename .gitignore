@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+bun.lockb
+bun.lock
+
+# Environment
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Build & Cache
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Prisma generated & SQLite test db if any
+prisma/dev.db
+prisma/dev.db-journal

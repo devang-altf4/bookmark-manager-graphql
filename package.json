@@ -1,0 +1,43 @@
+{
+  "name": "bookmark-manager-graphql",
+  "version": "1.0.0",
+  "description": "A robust Bookmark Manager GraphQL API built with Bun, TypeScript, GraphQL Yoga, PostgreSQL, and Prisma.",
+  "main": "src/index.ts",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests --ext .ts",
+    "lint:fix": "eslint src tests --ext .ts --fix",
+    "gendb": "prisma generate && prisma migrate deploy",
+    "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push",
+    "db:studio": "prisma studio",
+    "test": "bun test tests/unit",
+    "test:unit": "bun test tests/unit",
+    "test:integration": "bun test tests/integration",
+    "test:all": "bun test tests/unit tests/integration",
+    "sanity": "bun run lint && bun run typecheck && bun run test:unit"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.20.0",
+    "graphql": "^16.9.0",
+    "graphql-yoga": "^5.7.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "^22.7.4",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "eslint": "^8.57.0",
+    "prisma": "^5.20.0",
+    "typescript": "^5.6.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

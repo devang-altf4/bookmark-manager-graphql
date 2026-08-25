@@ -36,7 +36,10 @@ export const createBookmarkSchema = z.object({
     .trim()
     .min(1, 'folderId is required'),
   tags: z
-    .array(z.string().trim().min(1, 'Tag cannot be empty'))
+    .preprocess(
+      (val) => (val === null || val === undefined ? [] : val),
+      z.array(z.string().trim().min(1, 'Tag cannot be empty'))
+    )
     .default([]),
 });
 
@@ -57,8 +60,10 @@ export const updateBookmarkSchema = z
       })
       .optional(),
     tags: z
-      .array(z.string().trim().min(1, 'Tag cannot be empty'))
-      .optional(),
+      .preprocess(
+        (val) => (val === null ? undefined : val),
+        z.array(z.string().trim().min(1, 'Tag cannot be empty')).optional()
+      ),
     folderId: z
       .string()
       .trim()
@@ -83,9 +88,21 @@ export const paginationSchema = z.object({
     .min(1, 'take must be at least 1')
     .max(100, 'take cannot exceed 100')
     .default(10),
-  cursor: z.string().optional(),
-  folderId: z.string().optional(),
-  search: z.string().max(100, 'Search query cannot exceed 100 characters').optional(),
+  cursor: z
+    .preprocess(
+      (val) => (typeof val === 'string' && val.trim().length === 0 ? undefined : val),
+      z.string().trim().min(1).optional()
+    ),
+  folderId: z
+    .preprocess(
+      (val) => (typeof val === 'string' && val.trim().length === 0 ? undefined : val),
+      z.string().trim().min(1).optional()
+    ),
+  search: z
+    .preprocess(
+      (val) => (typeof val === 'string' && val.trim().length === 0 ? undefined : val),
+      z.string().trim().max(100, 'Search query cannot exceed 100 characters').optional()
+    ),
 });
 
 export type CreateFolderInput = z.output<typeof createFolderSchema>;

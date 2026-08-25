@@ -7,6 +7,8 @@ import {
   validateInput,
 } from '../../src/validators';
 import { ValidationError } from '../../src/errors';
+import { dateTimeScalar } from '../../src/resolvers/scalar.resolvers';
+import { Kind } from 'graphql';
 
 describe('Input Validation Unit Tests', () => {
   describe('Folder Validation', () => {
@@ -43,6 +45,27 @@ describe('Input Validation Unit Tests', () => {
       expect(result.url).toBe('https://www.prisma.io/docs');
       expect(result.folderId).toBe('folder_123');
       expect(result.tags).toEqual(['orm', 'database', 'typescript']);
+    });
+
+    it('accepts tags: null and coerces to default empty array', () => {
+      const input = {
+        title: 'Prisma Docs',
+        url: 'https://www.prisma.io/docs',
+        folderId: 'folder_123',
+        tags: null,
+      };
+      const result = validateInput(createBookmarkSchema, input);
+      expect(result.tags).toEqual([]);
+    });
+
+    it('accepts update input with tags: null', () => {
+      const input = {
+        title: 'Updated Title',
+        tags: null,
+      };
+      const result = validateInput(updateBookmarkSchema, input);
+      expect(result.title).toBe('Updated Title');
+      expect(result.tags).toBeUndefined();
     });
 
     it('rejects empty bookmark title', () => {
@@ -111,6 +134,17 @@ describe('Input Validation Unit Tests', () => {
       expect(result.take).toBe(10);
     });
 
+    it('trims whitespace-only cursor, folderId, and search to undefined', () => {
+      const result = validateInput(paginationSchema, {
+        cursor: '   ',
+        folderId: '   ',
+        search: '   ',
+      });
+      expect(result.cursor).toBeUndefined();
+      expect(result.folderId).toBeUndefined();
+      expect(result.search).toBeUndefined();
+    });
+
     it('accepts custom valid take within bounds [1, 100]', () => {
       const result1 = validateInput(paginationSchema, { take: 1 });
       const result50 = validateInput(paginationSchema, { take: 50 });
@@ -126,6 +160,28 @@ describe('Input Validation Unit Tests', () => {
 
     it('rejects non-integer take', () => {
       expect(() => validateInput(paginationSchema, { take: 2.5 })).toThrow(ValidationError);
+    });
+  });
+
+  describe('DateTime Scalar Parsing', () => {
+    it('parses numeric integer timestamp literals in GraphQL AST', () => {
+      const timestamp = 1700000000000;
+      const date = dateTimeScalar.parseLiteral({
+        kind: Kind.INT,
+        value: timestamp.toString(),
+      });
+      expect(date).toBeInstanceOf(Date);
+      expect(date.getTime()).toBe(timestamp);
+    });
+
+    it('parses ISO date string literals in GraphQL AST', () => {
+      const iso = '2026-08-25T12:00:00.000Z';
+      const date = dateTimeScalar.parseLiteral({
+        kind: Kind.STRING,
+        value: iso,
+      });
+      expect(date).toBeInstanceOf(Date);
+      expect(date.toISOString()).toBe(iso);
     });
   });
 });

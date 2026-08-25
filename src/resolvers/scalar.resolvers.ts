@@ -3,7 +3,7 @@ import { ValidationError } from '../errors';
 
 export const dateTimeScalar = new GraphQLScalarType({
   name: 'DateTime',
-  description: 'A date-time string in ISO 8601 format',
+  description: 'A date-time string in ISO 8601 format or timestamp',
   serialize(value: unknown): string {
     if (value instanceof Date) {
       return value.toISOString();
@@ -14,7 +14,13 @@ export const dateTimeScalar = new GraphQLScalarType({
         return date.toISOString();
       }
     }
-    throw new ValidationError('DateTime scalar serialization expected a Date or valid ISO date string');
+    if (typeof value === 'number') {
+      const date = new Date(value);
+      if (!isNaN(date.getTime())) {
+        return date.toISOString();
+      }
+    }
+    throw new ValidationError('DateTime scalar serialization expected a Date, valid ISO date string, or timestamp');
   },
   parseValue(value: unknown): Date {
     if (typeof value === 'string' || typeof value === 'number') {
@@ -32,6 +38,13 @@ export const dateTimeScalar = new GraphQLScalarType({
         return date;
       }
     }
-    throw new ValidationError('Invalid DateTime literal');
+    if (ast.kind === Kind.INT) {
+      const timestamp = parseInt(ast.value, 10);
+      const date = new Date(timestamp);
+      if (!isNaN(date.getTime())) {
+        return date;
+      }
+    }
+    throw new ValidationError('Invalid DateTime literal (must be an ISO 8601 string or numeric timestamp)');
   },
 });

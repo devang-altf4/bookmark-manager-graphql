@@ -3,8 +3,8 @@ WORKDIR /app
 
 # Install dependencies
 FROM base AS dependencies
-COPY package.json ./
-RUN bun install --frozen-lockfile || bun install
+COPY package.json bun.lockb ./
+RUN bun install --frozen-lockfile
 
 # Generate Prisma Client
 FROM base AS build

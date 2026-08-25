@@ -58,7 +58,7 @@ export class BookmarkService {
       throw new Error('Invalid cursor structure');
     } catch {
       throw new ValidationError('Malformed or invalid pagination cursor', [
-        { field: 'cursor', message: 'Cursor must be a valid base64 encoded cursor' },
+        { field: 'cursor', message: 'Cursor must be a valid base64url encoded cursor' },
       ]);
     }
   }

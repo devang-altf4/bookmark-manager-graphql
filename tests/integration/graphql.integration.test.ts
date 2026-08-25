@@ -112,6 +112,7 @@ describe('GraphQL API Integration Tests (PostgreSQL)', () => {
     );
     expect(bm2Res.errors).toBeUndefined();
     const bm2 = bm2Res.data?.createBookmark;
+    expect(bm2?.id).toBeDefined();
 
     // 3. Query folder with its nested bookmarks
     const folderQuery = `
